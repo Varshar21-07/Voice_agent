@@ -61,11 +61,58 @@ python main.py
 - `clear` - Clear conversation history
 - `exit` - Exit the application
 
+## Deployment
+
+### 1. Local Deployment (Recommended for Voice)
+
+This is the best way to use the assistant on macOS with full voice support.
+
+1.  **Backend**:
+    ```bash
+    cd backend
+    python -m venv venv
+    source venv/bin/activate
+    pip install -r requirements.txt
+    python app.py
+    ```
+2.  **Frontend**:
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    ```
+3.  **Local LLM**: Ensure Ollama is running (`ollama serve`).
+
+### 2. Docker Deployment (Containerized Web Version)
+
+Best for testing the web interface in a consistent environment.
+
+1.  Start the services:
+    ```bash
+    docker-compose up --build
+    ```
+2.  Access the app:
+    - Frontend: `http://localhost`
+    - Backend API: `http://localhost:5000`
+
+> [!NOTE]
+> When running in Docker, the assistant still connects to your local Ollama instance via `host.docker.internal`. Voice input/output (microphone/`say`) is limited inside containers without additional configuration.
+
+### 3. Cloud Deployment (Notes)
+
+You can deploy the backend to platforms like **Render** or **Railway**, and the frontend to **Vercel** or **Netlify**.
+
+- **Backend**: Use the `backend/Dockerfile`. You will need to set `LLM_PROVIDER` to `anthropic` and provide an `ANTHROPIC_API_KEY`.
+- **Frontend**: Connect to your deployed backend URL by updating the API endpoint in the frontend code.
+- **Limitation**: Cloud environments do not have access to your local microphone or macOS `say` command. Use webchat mode in cloud deployments.
+
 ## Project Structure
 
-- `config.py` - Configuration
-- `voice_input.py` - Voice capture and speech-to-text
-- `ai_processor.py` - LLM processing (Ollama/Claude)
-- `voice_output.py` - Text-to-speech output (macOS say)
+- `backend/` - Flask API and AI logic
+- `frontend/` - React/Vite web interface
+- `config.py` - CLI configuration
+- `voice_input.py` - CLI Voice capture
+- `ai_processor.py` - Core AI processing
+- `voice_output.py` - CLI Voice output
 - `cli.py` - Terminal interface
-- `main.py` - Main application entry point
+- `main.py` - CLI application entry point
